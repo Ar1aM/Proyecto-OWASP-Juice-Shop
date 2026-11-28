@@ -1,0 +1,21 @@
+{
+    "keepSettings": {
+        "type": 1,
+        "amount": 2
+    },
+    "auditFilename": "logs/audit.json",
+    "hashType": "md5",
+    "extension": "",
+    "files": [
+        {
+            "date": 1795668129865,
+            "name": "/home/acb/Downloads/juice-shop_20.2.0/logs/access.log.2026-11-25",
+            "hash": "f8c48551bf623485e5dcf6ecb36f0f69"
+        },
+        {
+            "date": 1795812406686,
+            "name": "/home/acb/Downloads/juice-shop_20.2.0/logs/access.log.2026-11-27",
+            "hash": "f44c6c3c1ca0b367830c45ae7ba169ce"
+        }
+    ]
+}
