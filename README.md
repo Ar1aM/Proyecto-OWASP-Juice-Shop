@@ -1,14 +1,14 @@
-# Rama: vulnerable-sqli
+# Rama: vulnerable-error-handling
 
-Esta rama contiene la versión **vulnerable** (activa) de SQL Injection en el login, para fines de demostración. El código mitigado queda comentado como referencia en el mismo archivo.
+Esta rama contiene activo el manejo de errores **vulnerable**, que expone información sensible del servidor (stack trace, consulta SQL, rutas del sistema) ante una excepción no controlada. La versión mitigada queda comentada como referencia en el mismo archivo.
 
-**Archivo:** `routes/login.ts`
+**Archivo:** `server.ts`
 
 ## Para activar la mitigación
 
-1. Abrir `routes/login.ts`.
-2. **Comentar** el bloque de `models.sequelize.query(...)` que usa template literals (`${req.body.email}`) — es la versión vulnerable actualmente activa.
-3. **Descomentar** el bloque de `models.sequelize.query(...)` que usa `replacements` con `:email` / `:password`.
+1. Abrir `server.ts`, bloque `/* Error Handling */`.
+2. **Comentar** la línea `app.use(errorhandler())` (versión vulnerable, activa actualmente).
+3. **Descomentar** el bloque `if (process.env.NODE_ENV === 'development') { ... } else { ... }` (versión mitigada, con falla segura).
 4. Guardar, recompilar (`npm run build`) y volver a correr (`npm start`).
 
 ## Payload de prueba
@@ -16,10 +16,10 @@ Esta rama contiene la versión **vulnerable** (activa) de SQL Injection en el lo
 ```
 POST /rest/user/login
 {
-  "email": "' OR 1=1--",
-  "password": "cualquier_valor"
+  "email": "'",
+  "password": "x"
 }
 ```
 
-- Vulnerable (esta rama): `200 OK` con token de admin.
-- Mitigado: `401 Unauthorized`.
+- Vulnerable (esta rama): `500` con stack trace, SQL y rutas del sistema expuestas.
+- Mitigado: `500` con `{"error": "Internal Server Error"}` únicamente.
