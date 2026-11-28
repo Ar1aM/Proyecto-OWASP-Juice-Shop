@@ -1,40 +1,30 @@
-# Proyecto 3: Explotación controlada y mitigación de una vulnerabilidad
+# Rama: vulnerable-access-control
 
-Proyecto que consiste en identificar, explotar de forma controlada y mitigar vulnerabilidades reales dentro de **OWASP Juice Shop**, una aplicación web intencionalmente insegura, mantenida por OWASP con fines educativos.
+Esta rama documenta el hallazgo de **Broken Object Level Authorization (BOLA/IDOR)** en el endpoint de consulta de carrito, identificado y reproducido por el equipo.
 
-## Objetivo
+**Archivo vulnerable:** `routes/basket.ts`, función `retrieveBasket()`
 
-Analizar el mecanismo de autenticación de Juice Shop bajo un modelo de **defensa en profundidad**, identificando fallas concretas de programación segura, documentando su explotación de forma reproducible, e implementando mitigaciones directamente en el código fuente.
+## Descripción
 
-## Hallazgos trabajados
+El endpoint `GET /rest/basket/:id` permite que un usuario autenticado consulte el carrito de **otro usuario** modificando el identificador en la ruta, ya que la consulta solo filtra por `id` del carrito sin validar que pertenezca al usuario autenticado.
 
-1. **SQL Injection en login** (`routes/login.ts`) — CWE-89 / OWASP A03:2021-A07:2021. Permite evadir la autenticación sin conocer la contraseña real.
-2. **Exposición de información en mensajes de error** (`server.ts`) — CWE-209 / OWASP A05:2021. Expone stack trace, consultas SQL y rutas del sistema ante excepciones no controladas.
+- **Clasificación:** CWE-639 (Authorization Bypass Through User-Controlled Key); OWASP Top 10 2021 — A01 (Broken Access Control); OWASP API Security Top 10 2023 — API1 (Broken Object Level Authorization)
 
-Esta rama (`main`) contiene la **versión mitigada** de ambas fallas.
+## Contenido de esta rama
 
-## Ramas del repositorio
+- `GUIA_REPRODUCCION_BOLA_IDOR.md` — guía completa de reproducción paso a paso (preparación del entorno, creación de cuentas de prueba, captura con OWASP ZAP, PoC y criterios de validación).
+- `test/api/basket.test.ts` y `test/api/basket-item.test.ts` — pruebas automatizadas aportadas por el equipo que validan el control de autorización sobre el endpoint.
 
-- `main` — código con las mitigaciones aplicadas (versión final).
-- `vulnerable-sqli` — demostración aislada de la falla de SQL Injection, con instrucciones de cómo revertir a la versión mitigada.
-- `vulnerable-error-handling` — demostración aislada de la falla de exposición de errores, con instrucciones de cómo revertir a la versión mitigada.
+## Payload de prueba
 
-## Cómo correr el proyecto
-
-Requisitos: Node.js y npm instalados.
-
-```bash
-git clone https://github.com/Ar1aM/Proyecto-OWASP-Juice-Shop.git
-cd Proyecto-OWASP-Juice-Shop
-npm install
-npm run build
-npm start
+```
+GET /rest/basket/ID_DEL_CARRITO_DE_OTRO_USUARIO
+Authorization: Bearer <token del usuario B>
 ```
 
-La aplicación queda disponible en `http://localhost:3000`.
+- Vulnerable: `200 OK` con los datos del carrito de otro usuario.
+- Esperado (mitigado): `404 Not Found` ("Basket not found").
 
-Para reproducir cualquiera de las dos fallas, cambiar a la rama correspondiente (`git checkout vulnerable-sqli` o `git checkout vulnerable-error-handling`) y seguir las instrucciones de su propio README.
+## Nota
 
-## Advertencia
-
-Esta aplicación es intencionalmente vulnerable. No desplegar en redes públicas ni en entornos accesibles desde internet — su uso es exclusivamente educativo y en entorno aislado.
+A diferencia de las otras ramas de este repositorio, aquí no se mantiene un bloque de código "antes/después" dentro del mismo archivo, ya que la evidencia aportada para este hallazgo consiste en la guía de reproducción y las pruebas automatizadas referenciadas arriba, siguiendo el trabajo realizado por este miembro del equipo.
